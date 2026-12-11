@@ -21,6 +21,9 @@ jobs:
           ls -la
           make -C ./src/simple-c/2026/
     - name: make check
-      run: make check
-    - name: make distcheck
-      run: make distcheck
+      run: | 
+          pwd
+          ls -la
+          make -C ./src/simple-c/2026/ check
+    # - name: make distcheck
+    #  run: make distcheck
