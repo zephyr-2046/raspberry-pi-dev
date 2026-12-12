@@ -12,18 +12,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
-    # - name: configure
-    #  run: ./configure
-    - name: make
-      run: | 
+      - uses: actions/checkout@v4
+      # - name: configure
+      #  run: ./configure
+      - name: make
+        run: | 
           pwd
           ls -la
           make -C ./src/simple-c/2026/
-    - name: make check
-      run: | 
+      - name: make check
+        run: | 
           pwd
           ls -la
           make -C ./src/simple-c/2026/ check
-    # - name: make distcheck
-    #  run: make distcheck
+      # - name: make distcheck
+      #  run: make distcheck
+      - name: Upload my_app binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: my_app-linux-x64
+          path: ./src/simple-c/2026/my_app
+          retention-days: 14
