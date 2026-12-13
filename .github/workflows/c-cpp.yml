@@ -13,33 +13,35 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      # - name: configure
-      #  run: ./configure
 
-      - name: Install build deps + GoogleTest
+      - name: Cache FetchContent deps (gtest)
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: fetchcontent-${{ runner.os }}-${{ hashFiles('**/CMakeLists.txt') }}
+          restore-keys: |
+            fetchcontent-${{ runner.os }}-
+
+      - name: Configure CMake
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential cmake libgtest-dev
-          # Build & install gtest libs (libgtest-dev ships sources only on Ubuntu)
-          sudo cmake -S /usr/src/googletest -B /tmp/gtest-build
-          sudo cmake --build /tmp/gtest-build --parallel
-          sudo cmake --install /tmp/gtest-build
+          pwd
+          ls -la
+          cmake -B build -S ./src/simple-c/2026 -DCMAKE_BUILD_TYPE=Release
 
-      - name: make
-        run: | 
-          pwd
-          ls -la
-          make -C ./src/simple-c/2026/
-      - name: make check
-        run: | 
-          pwd
-          ls -la
-          make -C ./src/simple-c/2026/ check
-      # - name: make distcheck
-      #  run: make distcheck
+      - name: Build my_app
+        run: |
+          cmake --build build --target my_app --parallel
+
+      # ---- gtest: build + run tests only on pull requests ----
+      - name: Build & run gtest (PR only)
+        if: github.event_name == 'pull_request'
+        run: |
+          cmake --build build --target my_app_tests --parallel
+          ctest --test-dir build --output-on-failure
+
       - name: Upload my_app binary
         uses: actions/upload-artifact@v4
         with:
           name: my_app-linux-x64
-          path: ./src/simple-c/2026/my_app
+          path: ./build/my_app
           retention-days: 14
