@@ -15,6 +15,16 @@ jobs:
       - uses: actions/checkout@v4
       # - name: configure
       #  run: ./configure
+
+      - name: Install build deps + GoogleTest
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libgtest-dev
+          # Build & install gtest libs (libgtest-dev ships sources only on Ubuntu)
+          sudo cmake -S /usr/src/googletest -B /tmp/gtest-build
+          sudo cmake --build /tmp/gtest-build --parallel
+          sudo cmake --install /tmp/gtest-build
+
       - name: make
         run: | 
           pwd
